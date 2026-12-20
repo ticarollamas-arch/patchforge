@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PatchForge report",
+  "type": "object",
+  "required": ["schema_version", "input_hash", "runtime", "fixture", "coverage", "flows", "gaps", "test_scaffold", "patch_draft", "refusal"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0"},
+    "input_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "runtime": {"type": "string", "enum": ["local", "vercel"]},
+    "fixture": {"type": "boolean"},
+    "coverage": {
+      "type": "object",
+      "required": ["lidos", "ignorados_ruido", "bloqueados_segredo", "truncados_teto"],
+      "properties": {
+        "lidos": {"type": "integer", "minimum": 0},
+        "ignorados_ruido": {"type": "integer", "minimum": 0},
+        "bloqueados_segredo": {"type": "integer", "minimum": 0},
+        "truncados_teto": {"type": "integer", "minimum": 0},
+        "total": {"type": "integer", "minimum": 0}
+      }
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["evidence_id", "source", "path", "sink", "status", "reason"],
+        "properties": {
+          "evidence_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "source": {
+            "type": ["object", "null"],
+            "required": ["file", "line", "symbol"],
+            "properties": {"file": {"type": "string"}, "line": {"type": "integer", "minimum": 1}, "symbol": {"type": "string"}}
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["file", "line", "symbol"],
+              "properties": {"file": {"type": "string"}, "line": {"type": "integer", "minimum": 1}, "symbol": {"type": "string"}}
+            }
+          },
+          "sink": {
+            "type": "object",
+            "required": ["file", "line", "symbol"],
+            "properties": {"file": {"type": "string"}, "line": {"type": "integer", "minimum": 1}, "symbol": {"type": "string"}}
+          },
+          "status": {"type": "string", "enum": ["confirmado", "inconclusivo", "recusado"]},
+          "reason": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "gaps": {"type": "array", "items": {"type": "string"}},
+    "test_scaffold": {
+      "type": "object",
+      "required": ["executed", "runtime", "code"],
+      "properties": {
+        "executed": {"type": "boolean", "const": false},
+        "runtime": {"type": "string", "const": "local_only"},
+        "code": {"type": "string"}
+      }
+    },
+    "patch_draft": {
+      "type": "object",
+      "required": ["authority", "diff"],
+      "properties": {
+        "authority": {"type": "string", "const": "human_review_required"},
+        "diff": {"type": "string"}
+      }
+    },
+    "refusal": {
+      "type": ["object", "null"],
+      "required": ["reason", "rule", "detail"],
+      "properties": {"reason": {"type": "string"}, "rule": {"type": "string"}, "detail": {"type": "string"}}
+    }
+  }
+}

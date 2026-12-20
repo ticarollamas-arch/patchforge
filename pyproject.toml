@@ -1,0 +1,14 @@
+[project]
+name = "patchforge"
+version = "0.1.0"
+requires-python = ">=3.10"
+description = "Triagem local Source→Caminho→Sink com saída auditável"
+
+[project.scripts]
+patchforge = "patchforge.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["patchforge*"]
+
+[tool.setuptools.package-data]
+patchforge = ["schemas/*.json"]
